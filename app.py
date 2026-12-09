@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -5,10 +6,16 @@ from google.genai import types
 st.set_page_config(page_title="My Personal AI", page_icon="✨", layout="centered")
 st.title("✨ My Personal AI")
 
-client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+api_key = os.environ.get("GEMINI_API_KEY") or st.secrets["GEMINI_API_KEY"]
+client = genai.Client(api_key=api_key)
 
 with st.sidebar:
     st.header("Settings")
+    use_search = st.toggle("🌐 Live Google Search", value=True)
+    uploaded_file = st.file_uploader(
+        "📎 Attach Image, PDF, or CSV",
+        type=["png", "jpg", "jpeg", "pdf", "csv", "txt"]
+    )
     system_prompt = st.text_area(
         "AI Personality / Instructions:",
         value="You are a helpful, clear, and direct personal AI assistant.",
@@ -39,6 +46,18 @@ if prompt := st.chat_input("Message your AI..."):
         for m in st.session_state.messages
     ]
 
+    # Attach uploaded file to the latest message if present
+    if uploaded_file is not None:
+        file_part = types.Part.from_bytes(
+            data=uploaded_file.getvalue(),
+            mime_type=uploaded_file.type or "application/octet-stream"
+        )
+        history[-1].parts.append(file_part)
+
+    config_args = {"system_instruction": system_prompt}
+    if use_search:
+        config_args["tools"] = [{"google_search": {}}]
+
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
             models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
@@ -48,9 +67,7 @@ if prompt := st.chat_input("Message your AI..."):
                     response = client.models.generate_content(
                         model=model_name,
                         contents=history,
-                        config=types.GenerateContentConfig(
-                            system_instruction=system_prompt
-                        )
+                        config=types.GenerateContentConfig(**config_args)
                     )
                     reply_text = response.text
                     break
@@ -66,3 +83,5 @@ if prompt := st.chat_input("Message your AI..."):
 
             st.markdown(reply_text)
             st.session_state.messages.append({"role": "model", "text": reply_text})
+
+
