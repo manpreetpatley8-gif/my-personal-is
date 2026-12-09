@@ -46,7 +46,6 @@ if prompt := st.chat_input("Message your AI..."):
         for m in st.session_state.messages
     ]
 
-    # Attach uploaded file to the latest message if present
     if uploaded_file is not None:
         file_part = types.Part.from_bytes(
             data=uploaded_file.getvalue(),
@@ -60,8 +59,9 @@ if prompt := st.chat_input("Message your AI..."):
 
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
-            models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+            models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
             reply_text = None
+            last_error = ""
             for model_name in models_to_try:
                 try:
                     response = client.models.generate_content(
@@ -72,14 +72,15 @@ if prompt := st.chat_input("Message your AI..."):
                     reply_text = response.text
                     break
                 except Exception as e:
-                    if "503" in str(e) or "429" in str(e):
+                    last_error = str(e)
+                    if "503" in last_error or "429" in last_error:
                         continue
                     else:
-                        reply_text = f"Error: {e}"
+                        reply_text = f"Error: {last_error}"
                         break
 
             if not reply_text:
-                reply_text = "Servers are temporarily busy. Wait 20 seconds and try again."
+                reply_text = f"Servers are temporarily busy ({last_error}). Wait 30 seconds and try again."
 
             st.markdown(reply_text)
             st.session_state.messages.append({"role": "model", "text": reply_text})
