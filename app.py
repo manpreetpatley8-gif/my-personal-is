@@ -59,7 +59,7 @@ if prompt := st.chat_input("Message your AI..."):
 
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
-models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+            models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
             reply_text = None
             last_error = ""
             for model_name in models_to_try:
@@ -84,5 +84,3 @@ models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 
             st.markdown(reply_text)
             st.session_state.messages.append({"role": "model", "text": reply_text})
-
-
