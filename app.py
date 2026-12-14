@@ -59,6 +59,7 @@ if prompt := st.chat_input("Message your AI..."):
 
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
+            
 response = client.models.generate_content(
     model="gemini-2.5-flash",
     contents=prompt,
