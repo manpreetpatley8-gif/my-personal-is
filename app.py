@@ -57,7 +57,7 @@ if prompt := st.chat_input("Message your AI..."):
     if use_search:
         config_args["tools"] = [{"google_search": {}}]
 
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    models_to_try = ["gemini-3.5-flash-lite"]
 
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
@@ -85,3 +85,4 @@ if prompt := st.chat_input("Message your AI..."):
 
         st.markdown(reply_text)
         st.session_state.messages.append({"role": "model", "text": reply_text})
+
